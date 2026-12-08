@@ -184,7 +184,7 @@
       <article class="card card-feature">
         <div class="card-media"><img src="images/cards/thesis.jpg" alt="Diagram: eye tracking and ECG feed ROS 2, a cognitive-load index and local LLM run on a Jetson AGX Orin, which gives spoken feedback" width="1280" height="720" loading="lazy" decoding="async"></div>
         <div class="card-body">
-          <p class="card-meta">2026 · MSc thesis · ETH Zurich <span class="badge">Latest</span></p>
+          <p class="card-meta">2026 · MSc thesis · ETH Zurich</p>
           <h3><a href="pages/msc_thesis.html">Real-time cognitive-load estimation with wearable sensors and an on-device LLM</a></h3>
           <p>A ROS 2 pipeline that fuses pupil data (Pupil Labs Neon) and heart-rate variability (Polar H10) into a live cognitive-load index, with spoken feedback from Qwen 2.5 3B running locally on an NVIDIA Jetson AGX Orin.</p>
           <ul class="stats"><li><strong>12/12</strong>participants: index tracked the task</li><li><strong>r = 0.80</strong>agreement with NASA-TLX</li><li><strong>On-device</strong>LLM and speech, no cloud</li></ul>
@@ -194,6 +194,15 @@
       </article>
       <div class="cards">
       <article class="card">
+        <div class="card-media"><img src="images/cards/g1_walk.jpg" alt="Unitree G1 walking policy: from RL training to a ROS 2 deployment" width="1280" height="720" loading="lazy" decoding="async"></div>
+        <div class="card-body">
+          <p class="card-meta">2026 · Personal project · Solo · Open source (MIT) <span class="badge">Latest</span></p>
+          <h3><a href="pages/g1_walk_sim2sim.html">Unitree G1 walking policy: from RL training to a ROS 2 deployment (sim-to-sim)</a></h3>
+          <p>A velocity-tracking walking policy for the Unitree G1 humanoid, trained with PPO in MuJoCo Playground and taken through the steps a real deployment needs: ONNX export checked against the JAX policy, sim-to-sim runs in plain CPU MuJoCo at 50 Hz, action-delay randomisation that removes falls at 20–60 ms delay across 3 seeds (at a 6–12% speed cost), a ROS 2 Jazzy policy node with ~5 ms loop latency, two Docker images and a walk test in CI.</p>
+          <ul class="tag-list"><li class="tag">Reinforcement learning (PPO)</li><li class="tag">MuJoCo / MJX</li><li class="tag">JAX</li><li class="tag">ONNX</li><li class="tag">ROS 2 Jazzy</li><li class="tag">Docker</li><li class="tag">GitHub Actions</li></ul>
+          <div class="card-links"><a href="https://github.com/mohamedeyaad/g1-walk-sim2sim" target="_blank" rel="noopener"><svg class="icon solid" aria-hidden="true"><use href="#i-github"/></svg>Code</a><a href="https://www.youtube.com/watch?v=H-Zr9YOG1nA" target="_blank" rel="noopener"><svg class="icon solid" aria-hidden="true"><use href="#i-youtube"/></svg>Video</a></div>
+        </div>
+      </article><article class="card">
         <div class="card-media"><img src="images/cards/fewshot_gs.jpg" alt="Renders of the Tanks &amp; Temples truck from 5 real views, with and without synthetic views, next to the ground truth" width="960" height="540" loading="lazy" decoding="async"></div>
         <div class="card-body">
           <p class="card-meta">2026 · University of Genova</p>
@@ -299,13 +308,13 @@
       <div class="skills-grid">
       <div class="skill-group">
         <h3><svg class="icon" aria-hidden="true"><use href="#i-bot"/></svg>Robotics software</h3>
-        <ul class="chips"><li class="chip lv-3">ROS / ROS 2</li><li class="chip lv-2">MoveIt</li><li class="chip lv-2">SLAM &amp; navigation (Gmapping, Nav2)</li><li class="chip lv-2">PlanSys2 / PDDL</li><li class="chip lv-2">Gazebo, RViz</li><li class="chip lv-2">CoppeliaSim</li><li class="chip lv-2">MuJoCo</li><li class="chip lv-1">ABB EGM / RWS</li><li class="chip lv-1">Docker</li></ul>
+        <ul class="chips"><li class="chip lv-3">ROS / ROS 2</li><li class="chip lv-2">MoveIt</li><li class="chip lv-2">SLAM &amp; navigation (Gmapping, Nav2)</li><li class="chip lv-2">PlanSys2 / PDDL</li><li class="chip lv-2">Gazebo, RViz</li><li class="chip lv-2">CoppeliaSim</li><li class="chip lv-2">MuJoCo / MJX</li><li class="chip lv-1">ABB EGM / RWS</li><li class="chip lv-1">Docker, Docker Compose</li></ul>
       </div><div class="skill-group">
         <h3><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>Programming</h3>
-        <ul class="chips"><li class="chip lv-3">Python (NumPy, Pandas, PyTorch)</li><li class="chip lv-2">C / C++</li><li class="chip lv-2">MATLAB / Simulink</li><li class="chip lv-2">Linux, Git</li><li class="chip lv-2">Software architecture &amp; UML</li><li class="chip lv-1">rostest, rosbag replay</li><li class="chip lv-1">LabVIEW</li></ul>
+        <ul class="chips"><li class="chip lv-3">Python (NumPy, Pandas, PyTorch)</li><li class="chip lv-2">C / C++</li><li class="chip lv-2">MATLAB / Simulink</li><li class="chip lv-2">Linux, Git</li><li class="chip lv-2">Software architecture &amp; UML</li><li class="chip lv-1">rostest, rosbag replay</li><li class="chip lv-1">ONNX</li><li class="chip lv-1">LabVIEW</li></ul>
       </div><div class="skill-group">
         <h3><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Control &amp; signal processing</h3>
-        <ul class="chips"><li class="chip lv-2">PID and feedback control</li><li class="chip lv-2">Force, admittance, impedance control</li><li class="chip lv-2">Sensor fusion &amp; synchronization</li><li class="chip lv-2">Biosignals: ECG/HRV, PPG, EMG, EEG</li><li class="chip lv-2">Computer vision: OpenCV, YOLO, 3D Gaussian Splatting, COLMAP, diffusion models</li><li class="chip lv-1">Local LLMs on edge devices (Ollama)</li></ul>
+        <ul class="chips"><li class="chip lv-2">PID and feedback control</li><li class="chip lv-2">Force, admittance, impedance control</li><li class="chip lv-2">Sensor fusion &amp; synchronization</li><li class="chip lv-2">Biosignals: ECG/HRV, PPG, EMG, EEG</li><li class="chip lv-2">Computer vision: OpenCV, YOLO, 3D Gaussian Splatting, COLMAP, diffusion models</li><li class="chip lv-1">Reinforcement learning (PPO)</li><li class="chip lv-1">Local LLMs on edge devices (Ollama)</li></ul>
       </div><div class="skill-group">
         <h3><svg class="icon" aria-hidden="true"><use href="#i-wrench"/></svg>Hardware &amp; tools</h3>
         <ul class="chips"><li class="chip lv-2">STM32, ESP8266, AVR / Arduino</li><li class="chip lv-2">NVIDIA Jetson, Raspberry Pi</li><li class="chip lv-2">Qualisys, AMTI, Delsys EMG</li><li class="chip lv-2">CAD: Inventor, SolidWorks</li><li class="chip lv-2">3D printing &amp; scanning</li><li class="chip lv-1">Proteus, Altium Designer</li><li class="chip lv-1">PLC (Schneider Electric)</li><li class="chip lv-1">RTOS</li></ul>
