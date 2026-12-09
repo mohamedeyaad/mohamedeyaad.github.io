@@ -48,7 +48,7 @@
       <p class="kicker">Personal project · Solo · 2026</p>
       <h1 id="page-title">Unitree G1 walking policy: from RL training to a ROS 2 deployment (sim-to-sim)</h1>
       <p class="lede">A velocity-tracking walking policy for the Unitree G1 humanoid, taken through the steps a real deployment needs: training, export, validation, robustness, ROS 2 integration, packaging and automated testing. Sim-to-sim only: a MuJoCo node stands in for the robot.</p>
-      <ul class="facts"><li><span>What</span>Personal project · solo · open source (MIT)</li><li><span>Training</span>PPO (Brax) in MuJoCo Playground (MJX/JAX) on Colab and Kaggle GPUs</li><li><span>Deployment</span>ONNX policy node in ROS 2 Jazzy · Docker · GitHub Actions CI</li><li><span>Scope</span>Sim-to-sim in plain CPU MuJoCo · no hardware yet</li></ul>
+      <ul class="facts"><li><span>Where</span>Personal project · open source, MIT licence</li><li><span>Training</span>PPO (Brax) in MuJoCo Playground (MJX/JAX) on Colab and Kaggle GPUs</li><li><span>Deployment</span>ONNX policy node in ROS 2 Jazzy · Docker · GitHub Actions CI</li><li><span>Scope</span>Sim-to-sim in plain CPU MuJoCo · no hardware yet</li></ul>
       <div class="link-row"><a class="btn btn-primary" href="https://github.com/mohamedeyaad/g1-walk-sim2sim" target="_blank" rel="noopener"><svg class="icon solid" aria-hidden="true"><use href="#i-github"/></svg>Code on GitHub</a><a class="btn btn-ghost" href="https://www.youtube.com/watch?v=H-Zr9YOG1nA" target="_blank" rel="noopener"><svg class="icon solid" aria-hidden="true"><use href="#i-youtube"/></svg>Video</a></div>
     </div>
   </section>
@@ -61,21 +61,55 @@
           policy for the Unitree G1, exported it, checked the export, ran it in a second simulator at a fixed control rate,
           tested it against actuation delay, wrapped it as a ROS 2 controller, packaged it in Docker and put a walk test in
           CI. The robot driver is replaced by a MuJoCo node, so everything here is sim-to-sim: nothing has run on hardware yet.</p>
-        <figure class="video"><div class="embed"><button class="embed-btn no-image" type="button" data-embed="https://www.youtube-nocookie.com/embed/H-Zr9YOG1nA?autoplay=1&amp;rel=0" data-title="Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker" aria-label="Play video: Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker (loads YouTube)"><span class="embed-play"><svg class="icon solid" aria-hidden="true"><use href="#i-play"/></svg></span><span class="embed-label">Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker<small>90 seconds · Plays from YouTube</small></span></button></div><figcaption class="embed-note">Overview of the whole pipeline in 90 seconds · <a href="https://www.youtube.com/watch?v=H-Zr9YOG1nA" target="_blank" rel="noopener">Watch on YouTube</a></figcaption></figure>
+        <figure class="video"><div class="embed"><button class="embed-btn" type="button" data-embed="https://www.youtube-nocookie.com/embed/H-Zr9YOG1nA?autoplay=1&amp;rel=0" data-title="Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker" aria-label="Play video: Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker (loads YouTube)"><img src="../images/g1_walk/video_overview.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async"><span class="embed-play"><svg class="icon solid" aria-hidden="true"><use href="#i-play"/></svg></span><span class="embed-label">Unitree G1 walking policy: from RL training to a ROS 2 controller in Docker<small>90 seconds · Plays from YouTube</small></span></button></div><figcaption class="embed-note">Overview of the whole pipeline in 90 seconds · <a href="https://www.youtube.com/watch?v=H-Zr9YOG1nA" target="_blank" rel="noopener">Watch on YouTube</a></figcaption></figure>
 
         <h2>1 · Training</h2>
         <p>A velocity-tracking walking policy for the Unitree G1, trained with PPO (Brax) in MuJoCo Playground (MJX/JAX) on
-          Colab and Kaggle GPUs.</p>
+          Colab and Kaggle GPUs. Three runs, all with Playground's default task and reward: a first 50M-step run, the same
+          run continued to 200M steps, and a 100M-step fine-tune of the 200M policy with action-delay randomisation, repeated
+          over 3 seeds. Training time: 35 min on a Colab T4 for the first run, then 56 min and about 35 min per seed on
+          Kaggle's 2×T4. Evaluated in MJX with a fixed 0.8 m/s command for tracking and random pushes for robustness:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Run</th><th scope="col">vx RMSE</th><th scope="col">Yaw-rate RMSE</th><th scope="col">Falls / 10 pushes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">50M steps</th><td>0.20</td><td>0.60</td><td>6/10</td></tr>
+            <tr><th scope="row">200M steps</th><td><strong>0.07</strong></td><td>0.36</td><td><strong>1/10</strong></td></tr>
+            <tr><th scope="row">+100M, delay randomisation (3 seeds)</th><td>0.11–0.16</td><td>0.28–0.37</td><td>1–3/10</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Policy interface</h3>
+        <ul>
+          <li><strong>Control rate</strong>: 50 Hz, with the physics at 500 Hz.</li>
+          <li><strong>Observation (103)</strong>: pelvis linear velocity (3), gyro (3), gravity in the pelvis frame (3), the
+            velocity command vx, vy, wz (3), joint positions minus the default pose (29), joint velocities (29), the last
+            action (29) and the gait phase as cos/sin (4).</li>
+          <li><strong>Action (29)</strong>: joint position targets, <code>default_pose + 0.5 · action</code>.</li>
+        </ul>
 
         <h2>2 · Export and sim-to-sim validation</h2>
         <p>The policy is exported to ONNX and checked against the JAX policy, then run in plain CPU MuJoCo at 50 Hz: a
-          different simulator from the one it was trained in, at a fixed control rate.</p>
+          different simulator from the one it was trained in, at a fixed control rate. Without a policy the robot falls
+          within 1.2 s; the numbers for each policy are in the table below.</p>
+        <figure class="video"><video autoplay muted loop playsinline controls preload="metadata" poster="../images/g1_walk/walk_poster.jpg" width="640" height="480" aria-label="The Unitree G1 walking across a grid floor in MuJoCo"><source src="../videos/g1_walk/walk.mp4" type="video/mp4">Your browser cannot play this video. <a href="../videos/g1_walk/walk.mp4">Download it</a>.</video><figcaption>The exported ONNX policy walking in plain CPU MuJoCo at 50 Hz (sim-to-sim).</figcaption></figure>
 
         <h2>3 · Robustness to actuation delay</h2>
         <p>With 40 ms of actuation delay the policy falls. Training with action-delay randomisation (0–40 ms) fixes it:
           across 3 training seeds there are no falls at 20, 40 or 60 ms. The fix is not free: with no delay, the policy walks
           6–12% slower, measured in the same test.</p>
-        <figure class="video"><div class="embed"><button class="embed-btn no-image" type="button" data-embed="https://www.youtube-nocookie.com/embed/j2aR_vc8qaA?autoplay=1&amp;rel=0" data-title="The actuation-delay problem and the fix" aria-label="Play video: The actuation-delay problem and the fix (loads YouTube)"><span class="embed-play"><svg class="icon solid" aria-hidden="true"><use href="#i-play"/></svg></span><span class="embed-label">The actuation-delay problem and the fix<small>Plays from YouTube</small></span></button></div><figcaption class="embed-note">Both policies with 40 ms of actuation delay, in more detail · <a href="https://www.youtube.com/watch?v=j2aR_vc8qaA" target="_blank" rel="noopener">Watch on YouTube</a></figcaption></figure>
+        <p>The same 20 s sim-to-sim test (0.8 m/s command) for each policy; the last column is the 3 seeds of the
+          delay-randomised fine-tune:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Test</th><th scope="col">50M</th><th scope="col">200M</th><th scope="col">200M + delay rand.</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Walk, no delay</th><td>0.57 m/s</td><td><strong>0.80 m/s</strong></td><td>0.70–0.75 m/s</td></tr>
+            <tr><th scope="row">Zero command, drift in 20 s</th><td>2.4 m, 51°</td><td><strong>0.03 m, 0°</strong></td><td>0.04 m, 2–7°</td></tr>
+            <tr><th scope="row">+20 ms action delay</th><td>falls at 11.6 s</td><td>no fall</td><td>no fall (3/3)</td></tr>
+            <tr><th scope="row">+40 ms action delay</th><td>falls at 2.5 s</td><td>falls at 4.4 s</td><td><strong>no fall (3/3)</strong> · 0.75 m/s</td></tr>
+            <tr><th scope="row">+60 ms action delay</th><td>falls at 1.6 s</td><td>falls at 1.7 s</td><td><strong>no fall (3/3)</strong> · 0.69 m/s</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="video"><video autoplay muted loop playsinline controls preload="metadata" poster="../images/g1_walk/latency_poster.jpg" width="960" height="540" aria-label="Side by side, with 40 ms of motor delay: the policy trained without delay falls at 4.4 s, the policy trained with random 0–40 ms delay keeps walking"><source src="../videos/g1_walk/latency_40ms.mp4" type="video/mp4">Your browser cannot play this video. <a href="../videos/g1_walk/latency_40ms.mp4">Download it</a>.</video><figcaption>Same robot, same walking command, same 40 ms motor delay: trained without delay (left) and with random 0–40 ms delay (right) · <a href="https://www.youtube.com/watch?v=j2aR_vc8qaA" target="_blank" rel="noopener">The problem and the fix in detail, on YouTube</a></figcaption></figure>
 
         <h2>4 · ROS 2 deployment</h2>
         <p>Two ROS 2 Jazzy nodes:</p>
@@ -84,12 +118,51 @@
             ONNX policy at 50 Hz and publishes joint targets.</li>
           <li><strong>MuJoCo node</strong>: stands in for the robot driver.</li>
         </ul>
-        <p>Loop latency through ROS 2 is about 5 ms.</p>
+        <figure class="figure diagram wide"><a class="zoom" href="../images/g1_walk/ros2_architecture.png"><img src="../images/g1_walk/ros2_architecture.png" alt="Architecture diagram: a /cmd_vel command from keyboard teleop or the scripted walk test goes to the policy node in the g1-walk/policy Docker image, which runs the ONNX policy at 50 Hz and publishes joint targets to the MuJoCo sim node in the g1-walk/sim image; joint states, IMU and odometry come back. A dashed box marks the next step: a real G1 in place of the sim image." width="2212" height="760" loading="lazy" decoding="async"></a><figcaption>The ROS 2 deployment: command → policy node → MuJoCo node, each node in its own Docker image. A real G1 would replace the sim image; the policy node stays the same.</figcaption></figure>
+        <p>Measured through the ROS 2 loop with the scripted walk test (0.8 m/s command, headless):</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Policy</th><th scope="col">Extra delay</th><th scope="col">Measured latency</th><th scope="col">Result</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">200M</th><td>0 ms</td><td>~5 ms</td><td>walks, 0.80 m/s</td></tr>
+            <tr><th scope="row">200M</th><td>40 ms</td><td>~45–50 ms</td><td>falls in seconds</td></tr>
+            <tr><th scope="row">200M + delay rand.</th><td>40 ms</td><td>~45–50 ms</td><td><strong>walks, 0.71 m/s</strong></td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>What a real G1 would still need</h3>
+        <p>The policy node is decoupled from the simulator, but it is not hardware-ready:</p>
+        <ul>
+          <li>A bridge between these topics and Unitree's low-level interface (<code>unitree_sdk2</code> /
+            <code>unitree_ros2</code>: per-motor position targets with kp and kd).</li>
+          <li>Motor gains matching the simulated actuators.</li>
+          <li>A base-velocity estimator: the policy observes pelvis linear velocity, which the simulator measures exactly and a
+            real robot has to estimate from the IMU and leg kinematics (or the policy is retrained without it).</li>
+          <li>Safety: an e-stop, a soft start into the standing pose and a damping mode on faults.</li>
+        </ul>
 
         <h2>5 · Packaging and testing</h2>
-        <p>Two Docker images; <code>docker compose up</code> runs the simulation and the policy headless, with no ROS install
-          needed. A GitHub Actions workflow runs a walk test at 0 and +40 ms delay on every push.</p>
-        <p class="note">Next step: a Unitree SDK bridge and safety layer for a real G1.</p>
+        <p>One Dockerfile with two targets: <code>g1-walk/policy</code> (ROS 2 Jazzy, onnxruntime and the policies: only
+          what a robot computer would need) and <code>g1-walk/sim</code> (adds MuJoCo, Playground and the G1 model, downloaded
+          at build time). <code>docker compose up</code> starts both headless, with no ROS install needed, and
+          <code>docker compose run --rm test</code> runs the 15 s walk test and prints speed and latency.</p>
+        <p>The GitHub Actions workflow builds both images on every push and runs the walk test twice, with 0 and +40 ms extra
+          delay. It fails if the robot falls or averages under 0.6 m/s for a 0.8 m/s command.</p>
+        <figure class="figure"><a class="zoom" href="../images/g1_walk/ci_walk_test.png"><img src="../images/g1_walk/ci_walk_test.png" alt="GitHub Actions job summaries of the two walk-test jobs. With 0 ms extra delay: no fall, 0.70 m/s mean, latency mean 4.8 ms. With 40 ms extra delay: no fall, 0.71 m/s mean, latency mean 44.9 ms." width="1035" height="675" loading="lazy" decoding="async"></a><figcaption>Both jobs passing on GitHub's runners, 4 min 28 s in total. <a href="https://github.com/mohamedeyaad/g1-walk-sim2sim/actions" target="_blank" rel="noopener">Workflow runs on GitHub</a></figcaption></figure>
+
+        <h2>Lessons from the log</h2>
+        <p>The repository keeps an engineering log,
+          <a href="https://github.com/mohamedeyaad/g1-walk-sim2sim/blob/main/NOTES.md" target="_blank" rel="noopener">NOTES.md</a>,
+          with one entry per run: goal, what changed, result, why I think it happened, next. Three entries that changed the
+          project:</p>
+        <ul>
+          <li><strong>Undertraining looked like a reward problem.</strong> The 50M policy walked at 0.57 m/s for a 0.8 m/s
+            command and twisted at every step. Continuing to 200M fixed both without touching the reward.</li>
+          <li><strong>One seed is not a result.</strong> Seed 0 suggested the delay-trained policy also halved the yaw wobble;
+            seeds 1 and 2 did not repeat it, so the claim was dropped, and the speed cost became "6–12%" instead of "12%".</li>
+          <li><strong>A clock bug looked like a control bug.</strong> On the laptop the robot fell at 1.5 s: the simulation
+            clock started before the viewer window opened, then fast-forwarded the missed time with no new commands. Fixed
+            by starting the clock after the viewer and skipping stalls instead of simulating them.</li>
+        </ul>
 
         <h2>Tech stack</h2>
         <ul class="tag-list"><li class="tag">Reinforcement learning (PPO)</li><li class="tag">MuJoCo / MJX</li><li class="tag">JAX</li><li class="tag">ONNX</li><li class="tag">ROS 2 Jazzy</li><li class="tag">Python</li><li class="tag">Docker</li><li class="tag">GitHub Actions</li></ul>
