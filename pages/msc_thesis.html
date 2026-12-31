@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MSc thesis · Mohamed Eyad</title>
-  <meta name="description" content="MSc thesis at ETH Zurich: a real-time ROS 2 pipeline fusing eye tracking and heart-rate variability into a cognitive-load index, with spoken feedback from a local LLM on an NVIDIA Jetson AGX Orin.">
+  <meta name="description" content="MSc thesis at ETH Zurich: a real-time ROS 2 pipeline fusing eye tracking, heart rate and heart-rate variability into a cognitive-load index, with spoken feedback from a local LLM on an NVIDIA Jetson AGX Orin.">
   <meta name="author" content="Mohamed Eyad">
   <link rel="canonical" href="https://mohamedeyaad.github.io/pages/msc_thesis.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mohamed Eyad">
   <meta property="og:title" content="MSc thesis · Mohamed Eyad">
-  <meta property="og:description" content="MSc thesis at ETH Zurich: a real-time ROS 2 pipeline fusing eye tracking and heart-rate variability into a cognitive-load index, with spoken feedback from a local LLM on an NVIDIA Jetson AGX Orin.">
+  <meta property="og:description" content="MSc thesis at ETH Zurich: a real-time ROS 2 pipeline fusing eye tracking, heart rate and heart-rate variability into a cognitive-load index, with spoken feedback from a local LLM on an NVIDIA Jetson AGX Orin.">
   <meta property="og:url" content="https://mohamedeyaad.github.io/pages/msc_thesis.html">
   <meta property="og:image" content="https://mohamedeyaad.github.io/images/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -47,7 +47,7 @@
       </ol>
       <p class="kicker">MSc thesis · 2026</p>
       <h1 id="page-title">Real-time cognitive-load estimation for rehabilitation</h1>
-      <p class="lede">A ROS 2 system that turns wearable-sensor data into a live estimate of cognitive load and answers with adaptive spoken feedback, running entirely on an NVIDIA Jetson AGX Orin.</p>
+      <p class="lede">A ROS 2 system that turns wearable-sensor data into a live estimate of cognitive load and answers with adaptive spoken feedback. It runs on a laptop, with the language model on an NVIDIA Jetson AGX Orin and no cloud services.</p>
       <ul class="facts"><li><span>Where</span>SCAI Lab, ETH Zurich &amp; DART Lab, Lake Lucerne Institute</li><li><span>When</span>March – August 2026 · defense March 2027</li><li><span>My role</span>System design and build, end to end</li><li><span>Stack</span>ROS 2 · Python · Jetson AGX Orin · Ollama</li></ul>
       <div class="link-row"><a class="btn btn-primary" href="https://github.com/ros-healthcare/ros4healthcare/pull/22" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-pr"/></svg>Neon ROS 2 driver (pull request)</a><a class="btn btn-ghost" href="https://github.com/ros-healthcare/ros4healthcare" target="_blank" rel="noopener"><svg class="icon solid" aria-hidden="true"><use href="#i-github"/></svg>ROS4Healthcare</a></div>
     </div>
@@ -58,10 +58,10 @@
 
         <h2>Goal</h2>
         <p>The aim of my thesis was a system that estimates a person's cognitive load in real time from wearable sensors
-          while they walk on a treadmill, and responds with adaptive spoken feedback, entirely on-device, with no cloud
-          services. I designed and built the system end to end, from the sensor drivers to the language model running on
+          while they walk on a treadmill, and responds with adaptive spoken feedback, with no cloud
+          services. I designed and built the system, from the eye-tracker driver to the language model running on
           an edge computer, and validated it in a study with 12 participants.</p>
-        <figure class="figure diagram wide"><a class="zoom" href="../images/thesis/architecture.png"><img src="../images/thesis/architecture.png" alt="Architecture diagram: Pupil Labs Neon and Polar H10 feed ROS 2 drivers; time sync, recording and the cognitive_load node run on a Jetson AGX Orin, which also hosts the LLM voice feedback for the participant." width="2212" height="708" loading="lazy" decoding="async"></a><figcaption>System architecture: wearable sensors → ROS 2 drivers → on-device processing and LLM voice feedback on the Jetson AGX Orin.</figcaption></figure>
+        <figure class="figure diagram wide"><a class="zoom" href="../images/thesis/architecture.png"><img src="../images/thesis/architecture.png" alt="System diagram from the thesis: an eye tracker (Pupil Labs Neon) and a chest strap (Polar H10) feed ROS 2 nodes on a laptop, which estimate the load; a language model on a Jetson AGX Orin writes the feedback, and a loudspeaker plays it." width="2488" height="1466" loading="lazy" decoding="async"></a><figcaption>The system during the treadmill protocol (Figure 3.1 of the thesis). The ROS 2 nodes run on a laptop, the language model on the Jetson AGX Orin. The orange path is active only in the part with spoken feedback.</figcaption></figure>
 
         <h2>What I built</h2>
         <ul>
@@ -69,14 +69,14 @@
             into ROS 2 topics, with eye-tracking message types. Submitted upstream to the open-source
             <a href="https://github.com/ros-healthcare/ros4healthcare" target="_blank" rel="noopener">ROS4Healthcare</a> framework
             as a <a href="https://github.com/ros-healthcare/ros4healthcare/pull/22" target="_blank" rel="noopener">pull request</a>.</li>
-          <li><strong>Polar H10 driver</strong> (<code>polar_ros2</code>): streams ECG and R-R intervals from the chest strap
-            over Bluetooth Low Energy into ROS 2.</li>
+          <li><strong>Polar H10 chest strap</strong> (<code>polar_ros2</code>): adapted the existing ROS4Healthcare driver, which streams
+            ECG and R-R intervals over Bluetooth Low Energy into ROS 2.</li>
           <li><strong>Synchronized recording</strong>: a time-synchronized multimodal stream, logged with rosbag2 for offline analysis.</li>
-          <li><strong>Cognitive-load estimator</strong> (<code>cognitive_load</code>): heart-rate variability (RMSSD), z-scored
-            against each participant's baseline, combined with pupil features into a live cognitive-load index.</li>
-          <li><strong>On-device voice feedback</strong>: I brought an NVIDIA Jetson AGX Orin up from a bare JetPack install to run
-            Qwen 2.5 3B Instruct through Ollama, with Piper for text-to-speech. The participant's physiological state is
-            turned into a prompt, and the model's reply is spoken through a Bluetooth headset.</li>
+          <li><strong>Cognitive-load estimator</strong> (<code>cognitive_load</code>): pupil diameter, heart rate and heart-rate
+            variability (RMSSD), each compared with the participant's own baseline and combined into a live cognitive-load index.</li>
+          <li><strong>Local voice feedback</strong>: I brought an NVIDIA Jetson AGX Orin up from a bare JetPack install to run
+            Qwen 2.5 3B Instruct through Ollama. The participant's physiological state is turned into a prompt. Piper turns the
+            model's reply into speech on the laptop, and a loudspeaker plays it.</li>
         </ul>
 
         <h2>Study and results</h2>
